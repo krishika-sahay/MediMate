@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #150e04;
+}
+
+/* Soft blurred glowing orbs behind everything */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+body::before {
+  top: -10%;
+  left: -15%;
+  width: 60vmax;
+  height: 60vmax;
+  background: radial-gradient(circle, rgba(243, 206, 125, 0.55), rgba(217, 154, 40, 0.25) 50%, transparent 70%);
+  animation: orb1 14s ease-in-out infinite alternate;
+}
+body::after {
+  bottom: -20%;
+  right: -15%;
+  width: 55vmax;
+  height: 55vmax;
+  background: radial-gradient(circle, rgba(112, 80, 24, 0.75), transparent 70%);
+  animation: orb2 18s ease-in-out infinite alternate;
+}
+@keyframes orb1 { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+@keyframes orb2 { to { transform: translate(-6vmax, -8vmax) scale(1.2); } }
