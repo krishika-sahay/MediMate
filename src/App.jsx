@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./App.css";
 
 const GENDERS = ["Female", "Male", "Other"];
@@ -167,13 +167,7 @@ export default function App() {
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
-  useEffect(() => {
-  fetch(`${API}/sync`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ patient, contacts, medicines, appointments }),
-  }).catch(() => {});
-}, [patient, contacts, medicines, appointments]);
+
   const go = (s) => {
     setError("");
     if (s === "medicines") setMedMode(null);
@@ -293,7 +287,7 @@ export default function App() {
   const removeMedicine = (id) =>
     saveList("medicines", setMedicines, medicines.filter((m) => m.id !== id));
 
-  /* ----- report upload ----- */
+  /* ----- report upload (needs the server) ----- */
   const handleReport = (e) => {
     const file = e.target.files[0];
     e.target.value = "";
@@ -316,23 +310,23 @@ export default function App() {
   };
 
   const readReport = async () => {
-  if (!report) return;
-  setReading(true);
-  setError("");
-  try {
-    const fd = new FormData();
-    fd.append("report", report.file);
-    const res = await fetch(`${API}/extract`, { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Request failed");
-    if (data.medicines.length === 0) return fail("No medicines found in this report");
-    setExtracted(data.medicines.map((m, i) => ({ ...m, id: i, customTimes: [] })));
-  } catch (e) {
-    fail(e.message === "Failed to fetch" ? "Server is not running" : e.message);
-  } finally {
-    setReading(false);
-  }
-};
+    if (!report) return;
+    setReading(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("report", report.file);
+      const res = await fetch(`${API}/extract`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      if (data.medicines.length === 0) return fail("No medicines found in this report");
+      setExtracted(data.medicines.map((m, i) => ({ ...m, id: i, customTimes: [] })));
+    } catch (e) {
+      fail(e.message === "Failed to fetch" ? "Server is not running. Add medicines manually instead." : e.message);
+    } finally {
+      setReading(false);
+    }
+  };
 
   const saveExtracted = () => {
     const items = extracted.map((m, i) => ({
@@ -370,7 +364,7 @@ export default function App() {
   if (screen === "numbers") {
     return (
       <div className="phone">
-        <Hero onBack={() => go("form")} title="Who should get reminders?" sub="Add the numbers for WhatsApp notifications" />
+        <Hero onBack={() => go("form")} title="Who should get reminders?" sub="Add the numbers of the people to notify" />
 
         <div className={`card glass ${shake ? "shake" : ""}`}>
           <form onSubmit={addContact} className="stack">
@@ -430,11 +424,12 @@ export default function App() {
                   </button>
                 </div>
               ))
-              
             )}
           </div>
-      
 
+          <button type="button" className="btn-primary continue" onClick={continueToHome}>
+            Continue
+          </button>
         </div>
       </div>
     );
@@ -444,7 +439,7 @@ export default function App() {
   if (screen === "appointments") {
     return (
       <div className="phone">
-        <Hero onBack={() => go("home")} title="Appointments" sub="Everyone gets a message 1 hour before" />
+        <Hero onBack={() => go("home")} title="Appointments" sub="Keep track of doctor visits" />
 
         <div className={`card glass ${shake ? "shake" : ""}`}>
           <form onSubmit={addAppointment} className="stack">
@@ -740,7 +735,7 @@ export default function App() {
         </div>
 
         <div className="card glass notify-card">
-          <p className="section-title">Reminders go to</p>
+          <p className="section-title">Contacts</p>
           {contacts.map((c) => (
             <div className="row" key={c.number}>
               <span>
